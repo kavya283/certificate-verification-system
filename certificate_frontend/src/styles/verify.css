@@ -1,0 +1,202 @@
+/* verify.css */
+
+/* Page wrapper */
+.verify-page {
+  max-width: 900px;
+  margin: 2rem auto;
+  padding: 1rem 2rem;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f9f9f9;
+  border-radius: 12px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+/* Card for main heading */
+.verify-card {
+  text-align: center;
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background-color: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.verify-card h2 {
+  margin: 0;
+  color: #333;
+  font-size: 1.8rem;
+}
+
+.verify-card .subtitle {
+  color: #666;
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.error-msg {
+  margin-top: 0.5rem;
+  color: #d9534f;
+  font-weight: 500;
+}
+
+/* Search bar */
+.search-bar {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+}
+
+.search-bar input {
+  flex: 1;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+}
+
+.search-bar button {
+  padding: 0.6rem 1rem;
+  border: none;
+  border-radius: 6px;
+  background-color: #007bff;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.3s ease;
+}
+
+.search-bar button:hover {
+  background-color: #0056b3;
+}
+
+/* Recent Certificates */
+.recent-certificates {
+  margin-bottom: 2rem;
+}
+
+.recent-certificates h3 {
+  margin-bottom: 1rem;
+  color: #333;
+}
+
+.recent-certificates ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.recent-certificates li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #fff;
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 0.6rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.recent-certificates li span {
+  font-weight: 500;
+  color: #333;
+}
+
+.recent-certificates li button {
+  padding: 0.4rem 0.8rem;
+  background-color: #28a745;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.3s ease;
+}
+
+.recent-certificates li button:hover {
+  background-color: #1e7e34;
+}
+
+/* Selected certificate preview */
+.certificate-result {
+  background-color: #fff;
+  padding: 1.5rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.verify-actions {
+  margin-top: 1rem;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.btn-verified {
+  background-color: #28a745;
+  color: #fff;
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.3s ease;
+}
+
+.btn-verified:hover {
+  background-color: #1e7e34;
+}
+
+.btn-rejected {
+  background-color: #dc3545;
+  color: #fff;
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.3s ease;
+}
+
+.btn-rejected:hover {
+  background-color: #a71d2a;
+}
+
+.status {
+  font-weight: 600;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  color: #fff;
+}
+
+.status.verified {
+  background-color: #28a745;
+}
+
+.status.rejected {
+  background-color: #dc3545;
+}
+
+.status.pending {
+  background-color: #ffc107;
+  color: #212529;
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+  .search-bar {
+    flex-direction: column;
+  }
+
+  .verify-actions {
+    flex-direction: column;
+  }
+
+  .recent-certificates li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .recent-certificates li button {
+    margin-top: 0.5rem;
+  }
+}
