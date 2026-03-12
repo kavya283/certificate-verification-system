@@ -37,8 +37,7 @@ const Navbar = () => {
             <span className="user-name">Hi, {user.name}</span>
 
             <Link to="/verify">My Certificates</Link>
-            <Link to="/downloads">Download History</Link> {/* NEW LINK */}
-
+            
             <button onClick={logout} className="logout-btn">
               Logout
             </button>

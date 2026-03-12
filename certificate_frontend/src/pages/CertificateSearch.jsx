@@ -5,148 +5,293 @@ import CertificatePreview from "../components/CertificatePreview";
 import "../styles/verify.css";
 
 const CertificateSearch = () => {
+
   const [certificate, setCertificate] = useState(null);
   const [recentCertificates, setRecentCertificates] = useState([]);
-  const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [searchText, setSearchText] = useState("");
 
-  // Fetch recent certificates
-  const fetchRecentCertificates = async () => {
-    try {
-      const user = JSON.parse(localStorage.getItem("user"));
+  const user = JSON.parse(localStorage.getItem("user"));
+  const userId = user?._id;
 
-      if (!user) {
-        setMessage("Please log in to view certificates.");
-        return;
-      }
+  /* ===========================
+     FETCH CERTIFICATES
+  =========================== */
+
+  const fetchRecentCertificates = async () => {
+
+    if (!userId) {
+      setMessage("Please login again.");
+      return;
+    }
+
+    try {
 
       let res;
-      if (user?.role === "admin") {
-        res = await axios.get("/certificates");
+
+      if (user.role === "admin") {
+        res = await axios.get("/certificates/all");
       } else {
-        if (!user._id) {
-          setMessage("User ID not found. Please log in again.");
-          return;
-        }
-        res = await axios.get(`/certificates/my-certificates/${user._id}`);
+        res = await axios.get(`/certificates/my-certificates/${userId}`);
       }
 
       setRecentCertificates(res.data);
+
     } catch (err) {
+
       console.error(err);
-      setMessage(`Error fetching certificates: ${err.response?.data?.message || err.message}`);
+      setMessage("Failed to fetch certificates");
+
     }
+
   };
 
   useEffect(() => {
     fetchRecentCertificates();
   }, []);
 
-  // Search certificate by ID
+  /* ===========================
+     SEARCH CERTIFICATE
+  =========================== */
+
   const searchCertificate = async (id) => {
+
     if (!id) return;
+
     try {
-      setLoading(true);
-      setMessage("");
+
       const res = await axios.get(`/certificates/verify/${id}`);
+
       setCertificate(res.data);
+      setMessage("");
+
     } catch (err) {
-      setMessage(`❌ ${err.response?.data?.message || "Certificate not found"}`);
+
       setCertificate(null);
-    } finally {
-      setLoading(false);
+      setMessage("Certificate not found");
+
     }
+
   };
 
-  // Verify or reject certificate
-  const verifyCertificate = async (action) => {
-    if (!certificate) return;
+  /* ===========================
+     COPY CERTIFICATE ID
+  =========================== */
+
+  const copyToClipboard = (id) => {
+
+    navigator.clipboard.writeText(id);
+    setMessage("Certificate ID copied");
+
+  };
+
+  /* ===========================
+     VERIFY / REJECT CERTIFICATE
+  =========================== */
+
+  const updateCertificateStatus = async (id, action) => {
+
     try {
-      setLoading(true);
-      await axios.post(`/certificates/verify/${certificate.certificateId}`, { action });
-      setCertificate({ ...certificate, status: action });
-      setMessage(`✅ Certificate marked as ${action}`);
-      fetchRecentCertificates(); // refresh list
-    } catch (err) {
-      console.error("Verification failed:", err);
-      setMessage(`❌ Verification failed: ${err.response?.data?.message || "Server error"}`);
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  const userRole = JSON.parse(localStorage.getItem("user"))?.role;
+      const res = await axios.post(`/certificates/verify/${id}`, {
+        action: action
+      });
+
+      setMessage(res.data.message);
+
+      fetchRecentCertificates();
+
+      if (certificate && certificate.certificateId === id) {
+        setCertificate(res.data.certificate);
+      }
+
+    } catch (err) {
+
+      console.error(err);
+      setMessage("Failed to update certificate status");
+
+    }
+
+  };
 
   return (
+
     <div>
+
       <Navbar />
+
       <div className="verify-page">
 
+        {/* ===========================
+            HEADER
+        =========================== */}
+
         <div className="verify-card">
+
           <h2>Verify Certificate</h2>
-          <p className="subtitle">Select a certificate to check authenticity or verify</p>
+
+          <p className="subtitle">
+            Search or select your certificate
+          </p>
+
           {message && <p className="error-msg">{message}</p>}
+
         </div>
 
+
+        {/* ===========================
+            SEARCH BAR
+        =========================== */}
+
         <div className="search-bar">
+
           <input
             type="text"
             placeholder="Enter Certificate ID"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
           />
+
           <button onClick={() => searchCertificate(searchText)}>
-            Search ID
+            Search
           </button>
+
         </div>
 
-        {/* Recent Certificates */}
+
+        {/* ===========================
+            CERTIFICATE LIST
+        =========================== */}
+
         <div className="recent-certificates">
-          <h3>{userRole === "admin" ? "Recent Certificates" : "My Certificates"}</h3>
+
+          <h3>
+            {user?.role === "admin"
+              ? "All Certificates"
+              : "My Certificates"}
+          </h3>
 
           {recentCertificates.length === 0 ? (
-            <p>No certificates uploaded yet.</p>
+
+            <p>No certificates available.</p>
+
           ) : (
+
             <ul>
+
               {recentCertificates.map((cert) => (
-                <li key={cert.certificateId}>
-                  <span>{cert.studentName} - {cert.course}</span>
-                  <button onClick={() => searchCertificate(cert.certificateId)}>
-                    View
-                  </button>
+
+                <li key={cert.certificateId} className="certificate-item">
+
+                  <div>
+
+                    <strong>{cert.studentName}</strong> - {cert.course}
+
+                    {/* STATUS */}
+                    <p className={`status ${cert.status}`}>
+                      Status: {cert.status}
+                    </p>
+
+                    {/* CERT ID */}
+                    <p className="cert-id">
+
+                      Certificate ID: {cert.certificateId}
+
+                      <button
+                        className="copy-btn"
+                        onClick={() => copyToClipboard(cert.certificateId)}
+                      >
+                        Copy
+                      </button>
+
+                    </p>
+
+                  </div>
+
+
+                  {/* ===========================
+                      ACTION BUTTONS
+                  =========================== */}
+
+                  <div className="cert-actions">
+
+                    <button
+                      className="view-btn"
+                      onClick={() => {
+
+                        setSearchText(cert.certificateId);
+                        searchCertificate(cert.certificateId);
+
+                      }}
+                    >
+                      View
+                    </button>
+
+                    {user?.role === "admin" && (
+
+                      <>
+
+                        <button
+                          className="verify-btn"
+                          onClick={() =>
+                            updateCertificateStatus(
+                              cert.certificateId,
+                              "verified"
+                            )
+                          }
+                        >
+                          Verify
+                        </button>
+
+                        <button
+                          className="reject-btn"
+                          onClick={() =>
+                            updateCertificateStatus(
+                              cert.certificateId,
+                              "rejected"
+                            )
+                          }
+                        >
+                          Reject
+                        </button>
+
+                      </>
+
+                    )}
+
+                  </div>
+
                 </li>
+
               ))}
+
             </ul>
+
           )}
+
         </div>
 
-        {/* Selected Certificate */}
+
+        {/* ===========================
+            CERTIFICATE PREVIEW
+        =========================== */}
+
         {certificate && (
+
           <div className="certificate-result">
+
             <CertificatePreview certificate={certificate} />
-            <div className="verify-actions">
-              {certificate.status === "pending" ? (
-                <>
-                  <button className="btn-verified" onClick={() => verifyCertificate("verified")}>
-                    ✅ Mark Verified
-                  </button>
-                  <button className="btn-rejected" onClick={() => verifyCertificate("rejected")}>
-                    ❌ Mark Rejected
-                  </button>
-                </>
-              ) : (
-                <span className={`status ${certificate.status}`}>
-                  Status: {certificate.status}
-                </span>
-              )}
-            </div>
+
           </div>
+
         )}
 
       </div>
+
     </div>
+
   );
+
 };
 
 export default CertificateSearch;

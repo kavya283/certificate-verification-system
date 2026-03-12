@@ -27,6 +27,7 @@ const Login = () => {
       localStorage.setItem(
         "user",
         JSON.stringify({
+           _id: res.data._id,
           name: res.data.name,
           role: res.data.role
         })

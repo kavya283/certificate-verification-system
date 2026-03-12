@@ -234,7 +234,25 @@ router.get("/", async (req, res) => {
   res.json(certificates);
 
 });
+/* ===========================
+   ALL CERTIFICATES (ADMIN)
+=========================== */
+router.get("/all", async (req, res) => {
+  try {
 
+    const certificates = await Certificate.find()
+      .populate("userId", "name email")
+      .sort({ issueDate: -1 });
+
+    res.json(certificates);
+
+  } catch (err) {
+
+    console.error(err);
+    res.status(500).json({ message: "Server Error" });
+
+  }
+});
 
 /* ===========================
    USER CERTIFICATES
