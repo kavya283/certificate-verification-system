@@ -1,28 +1,29 @@
-const express = require("express");
-const dotenv = require("dotenv");
-const cors = require("cors");
-const cookieParser = require("cookie-parser");
-const path = require("path");
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const connectDB = require('./config/db');
 
-const connectDB = require("./config/db");
-
-dotenv.config();
-
-const app = express();
-
+// Connect to database natively modularly
 connectDB();
 
-app.use(express.json());
-app.use(cors({ origin: "http://localhost:5173", credentials: true }));
-app.use(cookieParser());
-
-/* Serve folders */
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
-app.use("/certificates", express.static(path.join(__dirname, "certificates")));
-
-app.use("/api/auth", require("./routes/authRoutes"));
-app.use("/api/certificates", require("./routes/certificateRoutes"));
-
+const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => console.log(`Server running on ${PORT}`));
+// Middleware
+app.use(cors({
+  origin: [
+    'http://localhost:5173',
+    'https://certify-jet.vercel.app' 
+  ],
+  credentials: true
+}));
+app.use(express.json());
+
+// Routes Modules
+app.use('/api/certificates', require('./routes/certificateRoutes'));
+app.use('/api/auth', require('./routes/authRoutes'));
+
+// Start Server
+app.listen(PORT, () => {
+  console.log(`🚀 Server running dynamically on port ${PORT}`);
+});

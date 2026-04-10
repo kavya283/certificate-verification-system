@@ -1,77 +1,80 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import MainLayout from './layouts/MainLayout';
+import DashboardLayout from './layouts/DashboardLayout';
 
-import Register from "./pages/Register";
-import Login from "./pages/Login";
+// Public Pages
+import LandingPage from './pages/LandingPage';
+import VerifyPage from './pages/VerifyPage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 
-import Dashboard from "./pages/Dashboard";
-import UploadStudents from "./pages/UploadStudents";
+// Student Protected Pages
+import StudentDashboard from './pages/StudentDashboard';
+import MyCertificates from './pages/MyCertificates';
+import ProfileSettings from './pages/ProfileSettings';
 
-import CertificateSearch from "./pages/CertificateSearch";
-import PublicVerify from "./pages/PublicVerify";
+// Admin Protected Pages
+import AdminDashboard from './pages/AdminDashboard';
+import UploadCertificates from './pages/UploadCertificates';
+import ManageCertificates from './pages/ManageCertificates';
+import GenerateCertificate from './pages/GenerateCertificate';
+import AdminProfileSettings from './pages/AdminProfileSettings';
 
+import CertificatePreview from './components/CertificatePreview';
 
-/* simple auth check */
-
-const ProtectedRoute = ({ children }) => {
-
-  const user = JSON.parse(localStorage.getItem("user"));
-
-  if (!user) {
-    return <Navigate to="/login" />;
-  }
-
-  return children;
-};
+// Global Toaster for notifications
+import { Toaster } from 'react-hot-toast';
+// Google OAuth Linkage
+import { GoogleOAuthProvider } from '@react-oauth/google';
 
 function App() {
-
   return (
+    <>
+      <Toaster position="top-right" />
+      <GoogleOAuthProvider clientId="20513688011-1nu72q1pp2cndf4od51f9bhr5df6kl9k.apps.googleusercontent.com">
+      <Router>
+        <Routes>
+        {/* Public Routes with MainLayout */}
+        <Route path="/" element={<MainLayout />}>
+          <Route index element={<LandingPage />} />
+          <Route path="verify" element={<VerifyPage />} />
+          <Route path="login" element={<LoginPage />} />
+          <Route path="register" element={<RegisterPage />} />
+          <Route path="forgot-password" element={<ForgotPassword />} />
+          <Route path="reset-password/:token" element={<ResetPassword />} />
+          <Route path="preview" element={<div className="container py-8"><CertificatePreview /></div>} />
+        </Route>
 
-    <BrowserRouter>
+        {/* Student Dashboard Routes */}
+        <Route path="/student" element={<DashboardLayout role="student" />}>
+          <Route index element={<Navigate to="/student/dashboard" replace />} />
+          <Route path="dashboard" element={<StudentDashboard />} />
+          <Route path="certificates" element={<MyCertificates />} />
+          <Route path="profile" element={<ProfileSettings />} />
+          <Route path="verify" element={<VerifyPage />} />
+        </Route>
 
-      <Routes>
+        {/* Admin Dashboard Routes */}
+        <Route path="/admin" element={<DashboardLayout role="admin" />}>
+          <Route index element={<Navigate to="/admin/dashboard" replace />} />
+          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="upload" element={<UploadCertificates />} />
+          <Route path="manage" element={<ManageCertificates />} />
+          <Route path="generate" element={<GenerateCertificate />} />
+          <Route path="profile" element={<AdminProfileSettings />} />
+          <Route path="verify" element={<VerifyPage />} />
+        </Route>
 
-        {/* AUTH */}
-
-        <Route path="/" element={<Login />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-
-        {/* USER SIDE */}
-
-        <Route path="/verify" element={<CertificateSearch />} />
-        <Route path="/public-verify/:id" element={<PublicVerify />} />
-
-        {/* ADMIN */}
-
-        <Route
-          path="/admin/dashboard"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/admin/upload"
-          element={
-            <ProtectedRoute>
-              <UploadStudents />
-            </ProtectedRoute>
-          }
-        />
-
-        {/* FALLBACK */}
-
-        <Route path="*" element={<Navigate to="/login" />} />
-
+        {/* Catch-all */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-
-    </BrowserRouter>
-
+      </Router>
+      </GoogleOAuthProvider>
+    </>
   );
-
 }
 
 export default App;
